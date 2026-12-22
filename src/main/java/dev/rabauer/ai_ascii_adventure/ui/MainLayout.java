@@ -1,58 +1,44 @@
 package dev.rabauer.ai_ascii_adventure.ui;
 
-import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.applayout.AppLayout;
-import com.vaadin.flow.component.applayout.DrawerToggle;
-import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.HasElement;
+import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Nav;
-import com.vaadin.flow.component.orderedlayout.Scroller;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.Layout;
+import com.vaadin.flow.router.HighlightConditions;
+import com.vaadin.flow.router.RouterLayout;
 import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.theme.lumo.LumoUtility;
-import dev.rabauer.ai_ascii_adventure.persistence.GamePersistenceService;
 
-@Layout
-public class MainLayout extends AppLayout {
+/** The frame around every page: a slim top bar and the page itself. */
+@StyleSheet("context://adventure.css")
+public class MainLayout extends Div implements RouterLayout {
+    private final Main content = new Main();
 
-    private final GamePersistenceService gamePersistenceService;
+    public MainLayout() {
+        addClassName("shell");
 
-    public MainLayout(GamePersistenceService gamePersistenceService) {
-        this.gamePersistenceService = gamePersistenceService;
-        DrawerToggle toggle = new DrawerToggle();
+        RouterLink brand = new RouterLink("AI ASCII ADVENTURE", StartView.class);
+        brand.addClassName("brand");
 
-        H1 title = new H1("MyApp");
-        title.getStyle().set("font-size", "var(--lumo-font-size-l)")
-                .set("margin", "0");
+        RouterLink start = new RouterLink("Adventures", StartView.class);
+        start.setHighlightCondition(HighlightConditions.sameLocation());
+        RouterLink chronicle = new RouterLink("Chronicle", ChronicleView.class);
+        Nav nav = new Nav(start, chronicle);
+        nav.getElement().setAttribute("aria-label", "Main");
 
-        Nav nav = getSideNav();
+        Header header = new Header(brand, nav);
+        header.addClassName("topbar");
 
-        Scroller scroller = new Scroller(nav);
-        scroller.setClassName(LumoUtility.Padding.SMALL);
-
-        addToDrawer(scroller);
-        addToNavbar(toggle, title);
-
-        ComponentUtil.addListener(UI.getCurrent(), GameChangeEvent.class, event -> {
-            scroller.setContent(getSideNav());
-        });
+        content.addClassName("content");
+        add(header, content);
     }
 
-    private Nav getSideNav() {
-        VerticalLayout allLinks = new VerticalLayout();
-        gamePersistenceService.loadGamesWithoutStory().forEach(game -> {
-            allLinks.add(
-                    new RouterLink(
-                            game.getTitle(),
-                            GameView.class,
-                            game.getEntityId() + ""
-                    )
-            );
-        });
-
-        allLinks.add(new RouterLink("New game...", GameView.class));
-
-        return new Nav(allLinks);
+    @Override
+    public void showRouterLayoutContent(HasElement page) {
+        content.getElement().removeAllChildren();
+        if (page != null) {
+            content.getElement().appendChild(page.getElement());
+        }
     }
 }

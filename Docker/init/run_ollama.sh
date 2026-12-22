@@ -1,20 +1,18 @@
-#!/bin/bash
+#!/bin/sh
 
 echo "Starting Ollama server..."
-ollama serve &  # Start Ollama in the background
+ollama serve &
 
 echo "Waiting for Ollama server to be active..."
-while [ -z "$(ollama list | grep 'NAME')" ]; do
+until ollama list >/dev/null 2>&1; do
   sleep 1
 done
 echo "Ollama is ready"
 
-echo "Creating the model..."
-ollama create llama-rpg --file ./init/llama-rpg.modelfile
+MODEL="${ADVENTURE_MODEL:-gemma3:4b}"
+echo "Making sure the model $MODEL is available..."
+ollama pull "$MODEL"
+echo "Model $MODEL is ready"
 
-echo "Starting the model..."
-ollama run llama-rpg
-
-
-# Wait indefinitely so the container stays alive
+# Keep the container alive for as long as the server runs
 wait

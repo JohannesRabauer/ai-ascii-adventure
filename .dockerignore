@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+.claude
+target
+node_modules
+saves
+art-pack
+tools
+Docker
+pre-rework-backup.zip
+src/main/frontend/generated
+src/main/frontend/index.html

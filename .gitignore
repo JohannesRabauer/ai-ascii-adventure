@@ -37,3 +37,8 @@ build/
 src/main/frontend/index.html
 /Docker/stable-diffusion
 /Docker/db-data
+
+# AI ASCII Adventure
+saves/
+pre-rework-backup.zip
+art-pack/
